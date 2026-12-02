@@ -33,6 +33,24 @@ class PanelTests(unittest.TestCase):
     def test_unit_mismatch_is_explicit(self):
         self.assertIn("unit_mismatch", self.codes(self.audit("A,2021,2,0.1,CNY_yuan\n")))
 
+    def test_units_match_trimmed_labels_without_mutating_schema(self):
+        self.schema["units"] = {"unit": "  CNY_million\t"}
+        original = json.dumps(self.schema)
+        report = self.audit("A,2021,2,0.1, CNY_million \n")
+        self.assertNotIn("unit_mismatch", self.codes(report))
+        self.assertEqual(json.dumps(self.schema), original)
+        self.schema["units"] = {"unit": "CNY_million"}
+        normalized = audit_csv(self.file, self.schema)
+        self.assertNotEqual(report.pop("schema_sha256"), normalized.pop("schema_sha256"))
+        self.assertEqual(report, normalized)
+
+    def test_units_reject_blank_labels_after_trimming(self):
+        for label in ("", " ", "\t\n"):
+            with self.subTest(label=label), self.assertRaisesRegex(
+                ValueError, "units must map unit-column names to exact unit labels"
+            ):
+                validate_schema(dict(self.schema, units={"unit": label}))
+
     def test_duplicate_and_gap(self):
         self.assertTrue({"duplicate_key", "panel_gap"} <= self.codes(self.audit("A,2021,2,0.1,CNY_million\nA,2021,3,0.2,CNY_million\n")))
 
