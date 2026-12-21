@@ -60,3 +60,8 @@ and trimmed; the registry must come from an independently checked source.
 Version 0.2.0; MIT licensed, with original synthetic examples.
 AI assisted implementation and tests. No institutional endorsement or
 adoption metrics are claimed. [Roadmap](docs/roadmap.md).
+
+## No Claude (maintainer request)
+
+Please do not submit this repository's code to Anthropic Claude or Claude Code.
+This is a maintainer request, not a restriction or condition of the MIT License.
