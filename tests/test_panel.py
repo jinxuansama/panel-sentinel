@@ -209,6 +209,22 @@ class PanelTests(unittest.TestCase):
             self.assertEqual(main([str(self.file), "--schema", str(schema_file)]), 0)
             self.assertEqual(main([str(self.file), "--schema", str(schema_file), "--strict"]), 1)
 
+    def test_cli_output_cannot_alias_an_input(self):
+        schema_file = Path(self.temp.name) / "schema.json"
+        for output_file in (self.file, schema_file):
+            with self.subTest(output_file=output_file):
+                self.audit("A,2021,2,0.1,CNY_million\n")
+                schema_file.write_text(json.dumps(self.schema), encoding="utf-8")
+                original = output_file.read_bytes()
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    code = main([str(self.file), "--schema", str(schema_file),
+                                 "--output", str(output_file)])
+                self.assertEqual(code, 2)
+                self.assertEqual(stdout.getvalue(), "")
+                self.assertIn("output path must not refer to an input", stderr.getvalue())
+                self.assertEqual(output_file.read_bytes(), original)
+
 
 class ExactBoundsTests(unittest.TestCase):
     def setUp(self):
