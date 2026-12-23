@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reject CLI output paths that refer to the input CSV or schema file, preserving
+  both inputs instead of replacing one with the generated report.
 - Normalize expected period labels after trimming, reject labels that become
   duplicates or conflict with missing tokens, and preserve the declared order
   in gap reports.

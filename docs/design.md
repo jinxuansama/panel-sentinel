@@ -55,7 +55,9 @@ The standard-library CSV parser runs in strict mode: malformed quoting detected
 by that parser, including unterminated fields and text after a closing quote,
 raises a contextual ValueError with the physical line reached. This is not a
 claim of full RFC conformance. The CLI exits 2 without creating or overwriting
-a report; valid escaped quotes and multiline fields remain supported.
+a report; valid escaped quotes and multiline fields remain supported. An output
+path that refers to the input CSV or schema is rejected before either input can
+be overwritten.
 The unit check validates a label, not the arithmetic scale of its numbers.
 
 CSV digest covers exact bytes; schema digest covers sorted compact UTF-8

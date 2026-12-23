@@ -40,6 +40,7 @@ assert report["ok"]
 
 `--output report.json` writes a deterministic JSON report. Reports include
 hashes of checked CSV bytes and the canonical schema for reproducibility.
+The output path must not refer to the input CSV or schema file.
 CLI exits 0 on success, 1 on errors, 2 on invalid input/I/O. `--strict` also
 exits 1 on warnings such as gaps and no within variation.
 
