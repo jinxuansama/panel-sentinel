@@ -12,7 +12,7 @@ numeric rules are rejected to catch spelling errors.
 | numeric | {"profit": {"allow_negative": true}} | All declared columns must be finite decimal values |
 | min / max | 0 / 1 | Inclusive bounds, compared using Decimal |
 | allow_negative | false | Explicit negative-value prohibition; default true |
-| units | {"money_unit": "CNY_million"} | Every row must match the declared unit label exactly after trimming |
+| units | {"money_unit": "CNY_million"} | Every row must match the declared non-empty unit label exactly after trimming both values |
 | missing_tokens | ["", "NA", "N/A", "null"] | Case-sensitive, trimmed missing markers; these are the defaults |
 
 Entity and period keys must be non-empty after trimming, even when a custom
@@ -57,6 +57,8 @@ raises a contextual ValueError with the physical line reached. This is not a
 claim of full RFC conformance. The CLI exits 2 without creating or overwriting
 a report; valid escaped quotes and multiline fields remain supported.
 The unit check validates a label, not the arithmetic scale of its numbers.
+Schema unit labels are compared after trimming without mutating the schema or
+its digest. Empty or whitespace-only labels are invalid schema input.
 
 CSV digest covers exact bytes; schema digest covers sorted compact UTF-8
 JSON. Decimal values are emitted as unquoted JSON numbers using their Decimal

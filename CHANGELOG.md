@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compare declared and observed unit labels after trimming both values, without
+  mutating the schema or its digest; reject empty and whitespace-only labels.
 - Normalize expected period labels after trimming, reject labels that become
   duplicates or conflict with missing tokens, and preserve the declared order
   in gap reports.

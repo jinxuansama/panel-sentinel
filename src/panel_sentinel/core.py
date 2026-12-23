@@ -68,7 +68,9 @@ def validate_schema(schema: object) -> dict:
         if "min" in bounds and "max" in bounds and bounds["min"] > bounds["max"]:
             raise ValueError(f"{column}: min exceeds max")
     units = schema.get("units", {})
-    if not isinstance(units, dict) or any(not k or not isinstance(v, str) or not v for k, v in units.items()):
+    if not isinstance(units, dict) or any(
+        not k or not isinstance(v, str) or not v.strip() for k, v in units.items()
+    ):
         raise ValueError("units must map unit-column names to exact unit labels")
     tokens = schema.get("missing_tokens", ["", "NA", "N/A", "null"])
     if not isinstance(tokens, list) or any(not isinstance(t, str) for t in tokens):
@@ -145,8 +147,9 @@ def audit_csv(csv_path: str | Path, schema: dict) -> dict:
             if period not in expected_periods:
                 issue("unexpected_period", "period is outside the declared panel", row, schema["period"], entity)
             for column, unit in schema.get("units", {}).items():
-                if record[column].strip() != unit:
-                    issue("unit_mismatch", f"expected unit {unit!r}", row, column, entity)
+                expected_unit = unit.strip()
+                if record[column].strip() != expected_unit:
+                    issue("unit_mismatch", f"expected unit {expected_unit!r}", row, column, entity)
             for column, rules in schema["numeric"].items():
                 raw = record[column].strip()
                 if raw in missing_tokens:
